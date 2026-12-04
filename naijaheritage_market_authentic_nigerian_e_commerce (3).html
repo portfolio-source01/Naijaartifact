@@ -1,0 +1,1959 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NaijaHeritage Market | Authentic Nigerian Craft, Fashion & Agro Store</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Playfair Display -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+    <!-- Font Awesome for crisp UI icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        emerald: {
+                            850: '#064e3b',
+                            950: '#022c22',
+                        },
+                        terracotta: {
+                            50: '#fdf6f3',
+                            100: '#fae8e0',
+                            500: '#c85a32',
+                            600: '#b04823',
+                            700: '#8f381a',
+                        },
+                        gold: {
+                            400: '#e0b341',
+                            500: '#c99724',
+                            600: '#a67916',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-[#FAF8F5] text-stone-800 font-sans antialiased min-h-screen flex flex-col selection:bg-terracotta-500 selection:text-white">
+
+    <!-- Toast Notification Container (Replaces alert()) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-3 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
+
+    <!-- Top Announcement Bar -->
+    <div class="bg-emerald-950 text-stone-100 text-xs py-2 px-4 text-center tracking-wide">
+        <span class="inline-flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-gold-400 animate-pulse"></span>
+            Authentic Made-in-Nigeria Goods • Nationwide Delivery via GIGL & DHL • Secure Naira (₦) Checkout
+        </span>
+    </div>
+
+    <!-- Sticky Glassmorphic Navigation Header -->
+    <header class="sticky top-0 z-40 bg-white/85 backdrop-blur-md border-b border-stone-200/80 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-18 py-3 gap-4">
+                <!-- Brand Logo -->
+                <button onclick="switchView('storefront')" class="flex items-center gap-3 text-left group focus:outline-none">
+                    <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-800 to-emerald-950 flex items-center justify-center text-gold-400 shadow-md group-hover:scale-105 transition-transform">
+                        <i class="fa-solid fa-crown text-lg"></i>
+                    </div>
+                    <div>
+                        <span class="font-serif text-xl font-bold tracking-tight text-emerald-950 block leading-none">NaijaHeritage</span>
+                        <span class="text-[11px] font-medium uppercase tracking-widest text-terracotta-600">Artisanal Market</span>
+                    </div>
+                </button>
+
+                <!-- Desktop Search Bar (Visible on Storefront) -->
+                <div id="header-search-wrapper" class="hidden md:flex flex-1 max-w-md mx-4">
+                    <div class="relative w-full">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400 text-sm"></i>
+                        <input type="text" id="global-search" oninput="handleSearch(this.value)" placeholder="Search Adire, Kilishi, Shea Butter, Leather..." 
+                               class="w-full pl-10 pr-4 py-2.5 bg-stone-100/90 border border-stone-200 rounded-2xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-700/30 focus:border-emerald-700 transition-all">
+                    </div>
+                </div>
+
+                <!-- Navigation Actions -->
+                <nav class="flex items-center gap-2 sm:gap-3">
+                    <!-- Storefront Button -->
+                    <button id="nav-store-btn" onclick="switchView('storefront')" 
+                            class="px-3.5 py-2 rounded-xl text-sm font-medium transition-all flex items-center gap-2 bg-emerald-900 text-white shadow-sm">
+                        <i class="fa-solid fa-store"></i>
+                        <span class="hidden sm:inline">Marketplace</span>
+                    </button>
+
+                    <!-- Shopping Cart Button -->
+                    <button id="nav-cart-btn" onclick="switchView('cart')" 
+                            class="relative px-3.5 py-2 rounded-xl text-sm font-medium bg-terracotta-50 text-terracotta-700 hover:bg-terracotta-100 border border-terracotta-200/70 transition-all flex items-center gap-2">
+                        <i class="fa-solid fa-bag-shopping"></i>
+                        <span class="hidden sm:inline">Cart</span>
+                        <span id="cart-badge" class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 text-xs font-bold bg-terracotta-600 text-white rounded-full">0</span>
+                    </button>
+                </nav>
+            </div>
+
+            <!-- Mobile Search Bar -->
+            <div id="mobile-search-wrapper" class="md:hidden pb-3">
+                <div class="relative w-full">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400 text-sm"></i>
+                    <input type="text" id="mobile-search" oninput="handleSearch(this.value)" placeholder="Search Nigerian crafts, fabrics, spices..." 
+                           class="w-full pl-10 pr-4 py-2 bg-stone-100 border border-stone-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-700/30">
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+        <!-- ========================================== -->
+        <!-- VIEW 1: STOREFRONT & CATALOG VIEW          -->
+        <!-- ========================================== -->
+        <section id="view-storefront" class="space-y-8">
+            
+            <!-- Editorial Hero Banner -->
+            <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-950 via-emerald-900 to-stone-900 text-white p-6 sm:p-10 lg:p-12 shadow-xl">
+                <div class="relative z-10 max-w-2xl space-y-4">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-gold-400 text-xs font-semibold uppercase tracking-wider">
+                        <i class="fa-solid fa-sparkles"></i> Curated From 36 States & FCT
+                    </div>
+                    <h1 class="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight">
+                        Celebrate the Richness of <span class="text-gold-400 italic">Nigerian</span> Craftsmanship.
+                    </h1>
+                    <p class="text-stone-200 text-sm sm:text-base leading-relaxed max-w-xl">
+                        Shop hand-dyed Abeokuta Adire, royal Iseyin Aso-Oke, Northern Kilishi delicacies, unrefined Shea Butter, and Aba leatherware directly from verified local creators.
+                    </p>
+                    <div class="pt-2 flex flex-wrap gap-3">
+                        <a href="#catalog-section" class="px-6 py-3 rounded-2xl bg-terracotta-500 hover:bg-terracotta-600 text-white font-medium text-sm shadow-lg shadow-terracotta-900/30 transition-all inline-flex items-center gap-2">
+                            Explore Collection <i class="fa-solid fa-arrow-down"></i>
+                        </a>
+                        <button onclick="switchView('cart')" class="px-5 py-3 rounded-2xl bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/20 text-white font-medium text-sm transition-all inline-flex items-center gap-2">
+                            <i class="fa-solid fa-bag-shopping"></i> View Shopping Bag
+                        </button>
+                    </div>
+                </div>
+                <!-- Decorative Abstract Shapes -->
+                <div class="hidden lg:block absolute -right-12 -bottom-16 w-80 h-80 rounded-full bg-gold-500/20 blur-2xl pointer-events-none"></div>
+                <div class="hidden lg:block absolute right-12 top-8 w-56 h-56 rounded-3xl border border-gold-400/20 rotate-12 pointer-events-none"></div>
+            </div>
+
+            <!-- Category Filter Pills & Sort Controls -->
+            <div id="catalog-section" class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2">
+                <div class="flex items-center gap-2 overflow-x-auto pb-2 sm:pb-0 no-scrollbar" id="category-tabs">
+                    <button onclick="filterByCategory('All')" data-cat="All" class="cat-btn active px-4 py-2 rounded-2xl text-sm font-medium whitespace-nowrap transition-all bg-emerald-900 text-white shadow-sm">
+                        All Items
+                    </button>
+                    <button onclick="filterByCategory('Fashion & Fabrics')" data-cat="Fashion & Fabrics" class="cat-btn px-4 py-2 rounded-2xl text-sm font-medium whitespace-nowrap transition-all bg-white text-stone-700 border border-stone-200 hover:border-emerald-700">
+                        Fashion & Fabrics
+                    </button>
+                    <button onclick="filterByCategory('Agro & Spices')" data-cat="Agro & Spices" class="cat-btn px-4 py-2 rounded-2xl text-sm font-medium whitespace-nowrap transition-all bg-white text-stone-700 border border-stone-200 hover:border-emerald-700">
+                        Agro & Spices
+                    </button>
+                    <button onclick="filterByCategory('Beauty & Skincare')" data-cat="Beauty & Skincare" class="cat-btn px-4 py-2 rounded-2xl text-sm font-medium whitespace-nowrap transition-all bg-white text-stone-700 border border-stone-200 hover:border-emerald-700">
+                        Beauty & Skincare
+                    </button>
+                    <button onclick="filterByCategory('Crafts & Home')" data-cat="Crafts & Home" class="cat-btn px-4 py-2 rounded-2xl text-sm font-medium whitespace-nowrap transition-all bg-white text-stone-700 border border-stone-200 hover:border-emerald-700">
+                        Crafts & Home
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-2 self-end sm:self-auto">
+                    <span class="text-xs text-stone-500 font-medium" id="product-count-label">Showing 8 items</span>
+                    <select id="sort-select" onchange="renderStorefront()" class="bg-white border border-stone-200 rounded-xl px-3 py-2 text-xs font-medium text-stone-700 focus:outline-none focus:border-emerald-700">
+                        <option value="featured">Featured</option>
+                        <option value="price-low">Price: Low to High</option>
+                        <option value="price-high">Price: High to Low</option>
+                        <option value="newest">Newest Arrivals</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Product Grid -->
+            <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Populated dynamically via JS -->
+            </div>
+
+            <!-- Empty State when no search match -->
+            <div id="empty-store-state" class="hidden text-center py-16 bg-white rounded-3xl border border-stone-200/80">
+                <div class="w-16 h-16 rounded-2xl bg-stone-100 text-stone-400 flex items-center justify-center mx-auto mb-4 text-2xl">
+                    <i class="fa-solid fa-box-open"></i>
+                </div>
+                <h3 class="text-lg font-bold text-stone-800">No matching Nigerian products found</h3>
+                <p class="text-sm text-stone-500 mt-1 max-w-md mx-auto">Try clearing your search filter or switch to another category to browse our curated marketplace.</p>
+                <button onclick="resetFilters()" class="mt-4 px-5 py-2.5 rounded-xl bg-emerald-900 text-white text-sm font-medium hover:bg-emerald-800 transition">
+                    Reset All Filters
+                </button>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- VIEW 2: GATED ADMIN UPLOAD & ORDER STUDIO  -->
+        <!-- ========================================== -->
+        <section id="view-admin" class="hidden space-y-8">
+            
+            <!-- Admin Header -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-3xl border border-stone-200/80 shadow-sm">
+                <div>
+                    <div class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-terracotta-600 mb-1">
+                        <i class="fa-solid fa-shield-halved"></i> Restricted Admin Workspace
+                    </div>
+                    <h2 class="font-serif text-2xl sm:text-3xl font-bold text-emerald-950">Admin Inventory & Product Studio</h2>
+                    <p class="text-sm text-stone-500 mt-0.5">Upload product photos, configure colors, variants, Naira pricing, manage inventory, and inspect buyer orders.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <button onclick="resetDemoCatalog()" class="px-4 py-2.5 rounded-xl border border-stone-200 text-stone-600 hover:bg-stone-50 text-xs font-medium transition">
+                        <i class="fa-solid fa-rotate-left mr-1"></i> Restore Default Items
+                    </button>
+                    <button onclick="exitAdminView()" class="px-4 py-2.5 rounded-xl bg-emerald-900 text-white hover:bg-emerald-800 text-xs font-semibold transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-right-from-bracket"></i> Exit Admin View
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                
+                <!-- Product Upload / Edit Form (7 Cols) -->
+                <div class="lg:col-span-7 bg-white p-6 sm:p-8 rounded-3xl border border-stone-200/80 shadow-sm">
+                    <div class="flex items-center justify-between border-b border-stone-100 pb-4 mb-6">
+                        <h3 id="form-title" class="text-lg font-bold text-stone-900 flex items-center gap-2">
+                            <span class="w-8 h-8 rounded-xl bg-terracotta-100 text-terracotta-600 flex items-center justify-center text-sm">
+                                <i class="fa-solid fa-cloud-arrow-up"></i>
+                            </span>
+                            List a New Nigerian Product
+                        </h3>
+                        <button id="cancel-edit-btn" onclick="cancelEditProduct()" class="hidden text-xs font-semibold text-stone-500 hover:text-stone-800 underline">
+                            Cancel Edit
+                        </button>
+                    </div>
+
+                    <form id="product-form" onsubmit="handleSaveProduct(event)" class="space-y-5">
+                        <input type="hidden" id="edit-product-id" value="">
+
+                        <!-- Image Upload & Live Preview Zone -->
+                        <div class="space-y-2">
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-stone-600">Product Photograph *</label>
+                            <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
+                                <!-- Preview Box -->
+                                <div class="sm:col-span-4 aspect-square rounded-2xl bg-stone-100 border-2 border-dashed border-stone-300 overflow-hidden flex items-center justify-center relative group">
+                                    <img id="image-preview" src="https://placehold.co/400x400/f5f5f4/78716c?text=Preview+Image" alt="Preview" class="w-full h-full object-cover">
+                                    <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-xs font-medium">
+                                        Live Preview
+                                    </div>
+                                </div>
+                                <!-- Upload Controls -->
+                                <div class="sm:col-span-8 space-y-3">
+                                    <label class="flex flex-col items-center justify-center w-full p-4 border-2 border-dashed border-emerald-700/30 rounded-2xl bg-emerald-50/40 hover:bg-emerald-50 cursor-pointer transition">
+                                        <i class="fa-solid fa-camera text-emerald-800 text-xl mb-1"></i>
+                                        <span class="text-xs font-semibold text-emerald-900">Click to Upload Photo from Device</span>
+                                        <span class="text-[11px] text-stone-500 mt-0.5">JPG, PNG, WEBP (Auto-compressed for fast loading)</span>
+                                        <input type="file" id="product-image-file" accept="image/*" onchange="handleImageFileSelect(event)" class="hidden">
+                                    </label>
+                                    <div>
+                                        <input type="url" id="product-image-url" oninput="handleImageUrlInput(this.value)" placeholder="Or paste an image URL (https://...)" 
+                                               class="w-full px-3.5 py-2 bg-stone-50 border border-stone-200 rounded-xl text-xs focus:bg-white focus:outline-none focus:border-emerald-700">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Product Name & Category -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-stone-700 mb-1.5">Product Title *</label>
+                                <input type="text" id="prod-name" required placeholder="e.g., Hand-Dyed Abeokuta Adire Bubu" 
+                                       class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-700/20 focus:border-emerald-700">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-stone-700 mb-1.5">Category *</label>
+                                <select id="prod-category" required class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:border-emerald-700">
+                                    <option value="Fashion & Fabrics">Fashion & Fabrics (Adire, Aso-Oke, Ankara)</option>
+                                    <option value="Agro & Spices">Agro & Spices (Kilishi, Yaji, Honey, Palm Oil)</option>
+                                    <option value="Beauty & Skincare">Beauty & Skincare (Shea Butter, Black Soap)</option>
+                                    <option value="Crafts & Home">Crafts & Home (Leather, Raffia, Bronze Art)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Price (₦), Stock & Nigerian State of Origin -->
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-stone-700 mb-1.5">Price in Naira (₦) *</label>
+                                <div class="relative">
+                                    <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-500 font-bold text-sm">₦</span>
+                                    <input type="number" id="prod-price" required min="100" step="50" placeholder="25000" 
+                                           class="w-full pl-8 pr-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:border-emerald-700">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-stone-700 mb-1.5">Available Stock *</label>
+                                <input type="number" id="prod-stock" required min="1" max="9999" value="15" 
+                                       class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:border-emerald-700">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-stone-700 mb-1.5">Origin (State/City) *</label>
+                                <input type="text" id="prod-origin" required placeholder="e.g., Abeokuta, Ogun" 
+                                       class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:border-emerald-700">
+                            </div>
+                        </div>
+
+                        <!-- Interactive Color Selector -->
+                        <div class="space-y-2">
+                            <label class="block text-xs font-semibold text-stone-700">Available Colors (Select or Add Custom)</label>
+                            <div class="flex flex-wrap gap-2" id="preset-colors">
+                                <!-- Preset Nigerian palette swatches -->
+                                <button type="button" onclick="toggleAdminColor('Indigo Blue', '#1e3a8a')" class="color-preset-btn px-3 py-1.5 rounded-xl border border-stone-200 text-xs font-medium flex items-center gap-1.5 hover:bg-stone-50">
+                                    <span class="w-3.5 h-3.5 rounded-full bg-[#1e3a8a] border border-black/10"></span> Indigo Blue
+                                </button>
+                                <button type="button" onclick="toggleAdminColor('Terracotta Rust', '#c85a32')" class="color-preset-btn px-3 py-1.5 rounded-xl border border-stone-200 text-xs font-medium flex items-center gap-1.5 hover:bg-stone-50">
+                                    <span class="w-3.5 h-3.5 rounded-full bg-[#c85a32] border border-black/10"></span> Terracotta
+                                </button>
+                                <button type="button" onclick="toggleAdminColor('Emerald Green', '#065f46')" class="color-preset-btn px-3 py-1.5 rounded-xl border border-stone-200 text-xs font-medium flex items-center gap-1.5 hover:bg-stone-50">
+                                    <span class="w-3.5 h-3.5 rounded-full bg-[#065f46] border border-black/10"></span> Emerald
+                                </button>
+                                <button type="button" onclick="toggleAdminColor('Royal Gold', '#d97706')" class="color-preset-btn px-3 py-1.5 rounded-xl border border-stone-200 text-xs font-medium flex items-center gap-1.5 hover:bg-stone-50">
+                                    <span class="w-3.5 h-3.5 rounded-full bg-[#d97706] border border-black/10"></span> Royal Gold
+                                </button>
+                                <button type="button" onclick="toggleAdminColor('Natural Ivory', '#f5f5dc')" class="color-preset-btn px-3 py-1.5 rounded-xl border border-stone-200 text-xs font-medium flex items-center gap-1.5 hover:bg-stone-50">
+                                    <span class="w-3.5 h-3.5 rounded-full bg-[#f5f5dc] border border-black/20"></span> Natural Ivory
+                                </button>
+                                <button type="button" onclick="toggleAdminColor('Ebony Black', '#1c1917')" class="color-preset-btn px-3 py-1.5 rounded-xl border border-stone-200 text-xs font-medium flex items-center gap-1.5 hover:bg-stone-50">
+                                    <span class="w-3.5 h-3.5 rounded-full bg-[#1c1917] border border-black/10"></span> Ebony Black
+                                </button>
+                            </div>
+
+                            <!-- Custom Color Adder -->
+                            <div class="flex items-center gap-2 pt-1">
+                                <input type="color" id="custom-color-hex" value="#8b5cf6" class="w-9 h-9 rounded-lg border border-stone-200 cursor-pointer p-0.5 bg-white">
+                                <input type="text" id="custom-color-name" placeholder="Custom color name (e.g., Wine Red)" class="flex-1 px-3 py-2 bg-stone-50 border border-stone-200 rounded-xl text-xs focus:bg-white focus:outline-none">
+                                <button type="button" onclick="addCustomAdminColor()" class="px-3.5 py-2 rounded-xl bg-stone-800 text-white text-xs font-medium hover:bg-stone-700">
+                                    + Add Color
+                                </button>
+                            </div>
+
+                            <!-- Active Selected Colors Display -->
+                            <div id="selected-colors-list" class="flex flex-wrap gap-2 pt-1 min-h-[28px]"></div>
+                        </div>
+
+                        <!-- Sizes / Weights / Packaging Variants -->
+                        <div>
+                            <label class="block text-xs font-semibold text-stone-700 mb-1.5">Sizes, Weights, or Yardage Variants (Comma-separated) *</label>
+                            <input type="text" id="prod-variants" required value="Standard, Large" placeholder="e.g., S, M, L, XL  OR  250g, 500g, 1kg  OR  5 Yards" 
+                                   class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:border-emerald-700">
+                        </div>
+
+                        <!-- Detailed Product Description -->
+                        <div>
+                            <label class="block text-xs font-semibold text-stone-700 mb-1.5">Product Description, Material & Care Notes *</label>
+                            <textarea id="prod-description" rows="4" required placeholder="Describe the weave, fabric texture, sourcing region, ingredients, or craftsmanship details..." 
+                                      class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:border-emerald-700"></textarea>
+                        </div>
+
+                        <button type="submit" id="save-product-btn" class="w-full py-3.5 rounded-2xl bg-emerald-900 hover:bg-emerald-800 text-white font-semibold text-sm shadow-lg shadow-emerald-900/20 transition-all flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-check-circle"></i> Publish Product to Storefront
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Seller Inventory Manager & Recent Customer Orders (5 Cols) -->
+                <div class="lg:col-span-5 space-y-6">
+                    <div class="bg-white p-6 rounded-3xl border border-stone-200/80 shadow-sm space-y-4">
+                        <div class="flex items-center justify-between border-b border-stone-100 pb-3">
+                            <h3 class="text-base font-bold text-stone-900">Active Store Listings</h3>
+                            <span id="admin-inventory-count" class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900 text-xs font-bold">0 Items</span>
+                        </div>
+                        <div id="admin-product-list" class="space-y-3 max-h-[420px] overflow-y-auto pr-1">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- Recent Customer Orders Panel -->
+                    <div class="bg-white p-6 rounded-3xl border border-stone-200/80 shadow-sm space-y-4">
+                        <div class="flex items-center justify-between border-b border-stone-100 pb-3">
+                            <h3 class="text-base font-bold text-stone-900 flex items-center gap-2">
+                                <i class="fa-solid fa-receipt text-terracotta-600"></i> Recent Customer Orders
+                            </h3>
+                            <span id="admin-orders-count" class="px-2.5 py-1 rounded-full bg-terracotta-50 text-terracotta-700 text-xs font-bold">0 Orders</span>
+                        </div>
+                        <div id="admin-orders-list" class="space-y-3 max-h-[300px] overflow-y-auto pr-1">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- VIEW 3: SHOPPING CART & DELIVERY CALCULATOR-->
+        <!-- ========================================== -->
+        <section id="view-cart" class="hidden space-y-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="font-serif text-2xl sm:text-3xl font-bold text-emerald-950">Your Shopping Bag</h2>
+                    <p class="text-sm text-stone-500">Review your selected Nigerian items and select your delivery state.</p>
+                </div>
+                <button onclick="switchView('storefront')" class="text-sm font-semibold text-emerald-800 hover:text-emerald-950 flex items-center gap-1.5">
+                    <i class="fa-solid fa-arrow-left"></i> Continue Shopping
+                </button>
+            </div>
+
+            <!-- Empty Cart State -->
+            <div id="empty-cart-view" class="hidden bg-white rounded-3xl border border-stone-200/80 p-12 text-center space-y-4">
+                <div class="w-20 h-20 rounded-3xl bg-terracotta-50 text-terracotta-500 flex items-center justify-center mx-auto text-3xl">
+                    <i class="fa-solid fa-bag-shopping"></i>
+                </div>
+                <h3 class="font-serif text-2xl font-bold text-stone-900">Your shopping bag is empty</h3>
+                <p class="text-sm text-stone-500 max-w-md mx-auto">Discover handwoven Aso-Oke, spicy Northern Kilishi, pure Shea Butter, and handcrafted leather bags from across Nigeria.</p>
+                <button onclick="switchView('storefront')" class="px-6 py-3 rounded-2xl bg-emerald-900 text-white font-semibold text-sm hover:bg-emerald-800 transition">
+                    Browse Marketplace
+                </button>
+            </div>
+
+            <!-- Cart Grid (Items + Order Summary) -->
+            <div id="populated-cart-view" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                
+                <!-- Cart Items List (7 Cols) -->
+                <div class="lg:col-span-7 space-y-4" id="cart-items-container">
+                    <!-- Rendered dynamically -->
+                </div>
+
+                <!-- Order Summary & Delivery Calculator (5 Cols) -->
+                <div class="lg:col-span-5 bg-white p-6 sm:p-8 rounded-3xl border border-stone-200/80 shadow-sm space-y-6 sticky top-24">
+                    <h3 class="font-serif text-xl font-bold text-stone-900 border-b border-stone-100 pb-3">Order Summary</h3>
+
+                    <!-- Nigerian Delivery Destination Selector -->
+                    <div class="space-y-2">
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-stone-600">
+                            <i class="fa-solid fa-truck-fast text-terracotta-600 mr-1"></i> Delivery Destination (Nigeria)
+                        </label>
+                        <select id="delivery-zone-select" onchange="updateCartTotals()" class="w-full px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-sm font-medium text-stone-800 focus:outline-none focus:border-emerald-700">
+                            <option value="2500">Lagos Mainland (₦2,500 • Same/Next Day)</option>
+                            <option value="3500">Lagos Island / Lekki / Ajah (₦3,500 • Same/Next Day)</option>
+                            <option value="4500">South-West (Ibadan, Abeokuta, Akure) (₦4,500 • 1-2 Days)</option>
+                            <option value="5500">Abuja FCT & North-Central (₦5,500 • 2-3 Days)</option>
+                            <option value="6000">Port Harcourt, Enugu, Asaba & South (₦6,000 • 2-3 Days)</option>
+                            <option value="7000">Kano, Kaduna & Northern States (₦7,000 • 3-4 Days)</option>
+                        </select>
+                    </div>
+
+                    <!-- Price Breakdown -->
+                    <div class="space-y-3 text-sm border-t border-stone-100 pt-4">
+                        <div class="flex justify-between text-stone-600">
+                            <span>Subtotal (<span id="summary-item-count">0</span> items)</span>
+                            <span class="font-semibold text-stone-900" id="summary-subtotal">₦0</span>
+                        </div>
+                        <div class="flex justify-between text-stone-600">
+                            <span>Waybill / Courier Fee</span>
+                            <span class="font-semibold text-stone-900" id="summary-shipping">₦2,500</span>
+                        </div>
+                        <div class="flex justify-between text-stone-600">
+                            <span>VAT (7.5% Included)</span>
+                            <span class="text-xs text-emerald-700 font-medium">Inclusive</span>
+                        </div>
+                        <div class="flex justify-between items-baseline border-t border-stone-200 pt-3">
+                            <span class="text-base font-bold text-stone-900">Total Payable</span>
+                            <span class="text-2xl font-bold text-emerald-950" id="summary-total">₦0</span>
+                        </div>
+                    </div>
+
+                    <!-- Proceed to Payment Portal CTA -->
+                    <button onclick="openCheckoutModal()" class="w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-900 to-emerald-800 hover:from-emerald-800 hover:to-emerald-700 text-white font-semibold text-sm shadow-lg shadow-emerald-900/20 transition-all flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-lock"></i> Proceed to Nigerian Payment Portal
+                    </button>
+
+                    <!-- Trust Badges -->
+                    <div class="pt-2 flex items-center justify-center gap-4 text-xs text-stone-400">
+                        <span class="flex items-center gap-1"><i class="fa-solid fa-shield-check text-emerald-700"></i> Paystack Secured</span>
+                        <span>•</span>
+                        <span>Verve / Mastercard / Visa / USSD</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-emerald-950 text-stone-300 mt-16 border-t border-emerald-900">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div class="space-y-3">
+                <div class="flex items-center gap-2.5 text-white">
+                    <i class="fa-solid fa-crown text-gold-400 text-xl"></i>
+                    <span class="font-serif text-xl font-bold">NaijaHeritage Market</span>
+                </div>
+                <p class="text-xs text-stone-400 leading-relaxed max-w-sm">
+                    Connecting authentic Nigerian artisans, weavers, leatherworkers, and agro-processors with buyers nationwide and in the diaspora.
+                </p>
+            </div>
+            <div class="space-y-2 text-xs">
+                <h4 class="text-white font-semibold uppercase tracking-wider">Popular Categories</h4>
+                <ul class="space-y-1.5 text-stone-400">
+                    <li><button onclick="filterByCategory('Fashion & Fabrics'); switchView('storefront')" class="hover:text-gold-400">Abeokuta Adire & Iseyin Aso-Oke</button></li>
+                    <li><button onclick="filterByCategory('Agro & Spices'); switchView('storefront')" class="hover:text-gold-400">Kano Kilishi & Northern Yaji Spice</button></li>
+                    <li><button onclick="filterByCategory('Beauty & Skincare'); switchView('storefront')" class="hover:text-gold-400">Raw Ori (Shea Butter) & Dudu Osun</button></li>
+                    <li><button onclick="filterByCategory('Crafts & Home'); switchView('storefront')" class="hover:text-gold-400">Aba Handcrafted Leather & Raffia</button></li>
+                </ul>
+            </div>
+            <div class="space-y-2 text-xs">
+                <h4 class="text-white font-semibold uppercase tracking-wider">Customer Care & Delivery</h4>
+                <p class="text-stone-400">Lagos Hub: 14 Admiralty Way, Lekki Phase 1, Lagos.</p>
+                <p class="text-stone-400">Customer Line: +234 (0) 800 NAIJA CRAFT</p>
+                <p class="text-stone-400 pt-1">Nationwide Dispatch via GIG Logistics & DHL Nigeria.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ========================================== -->
+    <!-- MODAL 1: PRODUCT QUICK VIEW & COLOR PICKER -->
+    <!-- ========================================== -->
+    <div id="product-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-950/65 backdrop-blur-sm p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-3xl w-full overflow-hidden shadow-2xl border border-stone-200 my-auto animate-fadeIn">
+            <div class="grid grid-cols-1 md:grid-cols-12">
+                <!-- Product Image -->
+                <div class="md:col-span-6 bg-stone-100 relative min-h-[280px] sm:min-h-[380px]">
+                    <img id="modal-prod-img" src="" alt="Product" class="w-full h-full object-cover">
+                    <span id="modal-prod-origin" class="absolute top-4 left-4 px-3 py-1 rounded-full bg-emerald-950/85 backdrop-blur-md text-white text-xs font-medium flex items-center gap-1.5">
+                        <i class="fa-solid fa-location-dot text-gold-400"></i> Abeokuta, Ogun
+                    </span>
+                </div>
+
+                <!-- Product Details & Customization -->
+                <div class="md:col-span-6 p-6 sm:p-8 flex flex-col justify-between space-y-5">
+                    <div class="space-y-4">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <span id="modal-prod-category" class="text-[11px] font-bold uppercase tracking-wider text-terracotta-600">Category</span>
+                                <h3 id="modal-prod-title" class="font-serif text-2xl font-bold text-stone-900 leading-snug mt-0.5">Product Name</h3>
+                            </div>
+                            <button onclick="closeProductModal()" class="w-9 h-9 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-600 flex items-center justify-center transition">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        </div>
+
+                        <div class="flex items-baseline gap-3">
+                            <span id="modal-prod-price" class="text-2xl font-bold text-emerald-950">₦0</span>
+                            <span id="modal-prod-stock" class="text-xs font-medium text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">In Stock</span>
+                        </div>
+
+                        <p id="modal-prod-desc" class="text-sm text-stone-600 leading-relaxed max-h-28 overflow-y-auto pr-1">
+                            Description goes here.
+                        </p>
+
+                        <!-- Color Swatches -->
+                        <div class="space-y-2 pt-1">
+                            <span class="text-xs font-semibold text-stone-700 block">Select Color: <strong id="modal-selected-color-name" class="text-emerald-900">Indigo</strong></span>
+                            <div id="modal-color-swatches" class="flex flex-wrap gap-2.5"></div>
+                        </div>
+
+                        <!-- Size / Variant Selector -->
+                        <div class="space-y-2">
+                            <span class="text-xs font-semibold text-stone-700 block">Select Option / Size:</span>
+                            <div id="modal-variant-pills" class="flex flex-wrap gap-2"></div>
+                        </div>
+                    </div>
+
+                    <!-- Quantity + Add to Bag CTA -->
+                    <div class="pt-3 border-t border-stone-100 flex items-center gap-3">
+                        <div class="flex items-center border border-stone-200 rounded-2xl bg-stone-50">
+                            <button type="button" onclick="adjustModalQty(-1)" class="w-10 h-11 text-stone-600 hover:text-stone-900 font-bold">−</button>
+                            <span id="modal-qty-value" class="w-8 text-center text-sm font-bold text-stone-900">1</span>
+                            <button type="button" onclick="adjustModalQty(1)" class="w-10 h-11 text-stone-600 hover:text-stone-900 font-bold">+</button>
+                        </div>
+                        <button type="button" onclick="confirmAddToCartFromModal()" class="flex-1 py-3.5 px-5 rounded-2xl bg-terracotta-500 hover:bg-terracotta-600 text-white font-semibold text-sm shadow-lg shadow-terracotta-900/20 transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-bag-shopping"></i> Add to Bag
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL 2: ADMIN PASSCODE LOCK SCREEN        -->
+    <!-- ========================================== -->
+    <div id="admin-lock-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-950/75 backdrop-blur-md p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-stone-200 space-y-5 text-center">
+            <div class="w-14 h-14 rounded-2xl bg-emerald-950 text-gold-400 flex items-center justify-center mx-auto text-2xl shadow-md">
+                <i class="fa-solid fa-shield-halved"></i>
+            </div>
+            <div>
+                <span class="text-[11px] font-bold uppercase tracking-widest text-terracotta-600">Restricted Area</span>
+                <h3 class="font-serif text-2xl font-bold text-stone-900 mt-0.5">Admin Portal Verification</h3>
+                <p class="text-xs text-stone-500 mt-1">Enter the Store Administrator passcode (Demo PIN: <strong class="text-stone-800">1234</strong>) to manage products and view customer orders.</p>
+            </div>
+            <div class="space-y-3">
+                <input type="password" id="admin-pin-input" maxlength="6" placeholder="••••" onkeyup="if(event.key==='Enter') verifyAdminPin()"
+                       class="w-full text-center tracking-[0.4em] font-bold text-lg py-3 bg-stone-50 border border-stone-200 rounded-2xl focus:bg-white focus:outline-none focus:border-emerald-700">
+                <div class="flex gap-2">
+                    <button onclick="exitAdminView()" class="flex-1 py-3 rounded-xl border border-stone-200 text-stone-600 text-xs font-semibold hover:bg-stone-50">
+                        Return to Store
+                    </button>
+                    <button onclick="verifyAdminPin()" class="flex-1 py-3 rounded-xl bg-emerald-900 text-white text-xs font-semibold hover:bg-emerald-800">
+                        Unlock Admin
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================================================== -->
+    <!-- MODAL 3: NIGERIAN PAYMENT PORTAL & RECEIPT GENERATOR -->
+    <!-- ==================================================== -->
+    <div id="checkout-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-950/70 backdrop-blur-sm p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl border border-stone-200 my-auto">
+            
+            <!-- Gateway Top Header (Paystack / Flutterwave Executive Style) -->
+            <div class="bg-emerald-950 text-white px-6 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-emerald-800 flex items-center justify-center text-gold-400">
+                        <i class="fa-solid fa-shield-halved"></i>
+                    </div>
+                    <div>
+                        <span class="text-xs text-emerald-300 block">NaijaPay Secure Checkout</span>
+                        <span id="gateway-customer-email-display" class="text-xs font-medium text-white">buyer@naijaheritage.ng</span>
+                    </div>
+                </div>
+                <div class="text-right">
+                    <span class="text-[11px] text-emerald-300 block">Amount to Pay</span>
+                    <span id="gateway-amount-display" class="text-lg font-bold text-gold-400">₦0</span>
+                </div>
+            </div>
+
+            <!-- STEP A: Customer Delivery Details + Payment Method Tabs -->
+            <div id="checkout-step-form" class="p-6 sm:p-8 space-y-6">
+                
+                <!-- Customer Delivery Info -->
+                <div class="space-y-3">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-stone-500">1. Customer & Waybill Delivery Details</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <input type="text" id="cust-name" required placeholder="Full Name (e.g., Chinedu Okafor)" 
+                               class="px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:border-emerald-700">
+                        <input type="email" id="cust-email" oninput="document.getElementById('gateway-customer-email-display').textContent = this.value || 'buyer@naijaheritage.ng'" required placeholder="Email Address (for receipt)" 
+                               class="px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:border-emerald-700">
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <input type="tel" id="cust-phone" required placeholder="Phone (0803 123 4567)" 
+                               class="px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:border-emerald-700">
+                        <input type="text" id="cust-address" required placeholder="Street Address & Landmark (e.g., 12 Allen Ave, Ikeja)" 
+                               class="sm:col-span-2 px-3.5 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:border-emerald-700">
+                    </div>
+                </div>
+
+                <!-- Payment Method Selector Tabs -->
+                <div class="space-y-3">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-stone-500">2. Choose Nigerian Payment Channel</h4>
+                    <div class="grid grid-cols-3 gap-2 bg-stone-100 p-1.5 rounded-2xl">
+                        <button type="button" onclick="selectPaymentTab('card')" id="pay-tab-card" class="pay-tab-btn py-2.5 px-3 rounded-xl text-xs font-bold bg-white text-emerald-950 shadow-sm flex items-center justify-center gap-1.5 transition">
+                            <i class="fa-regular fa-credit-card text-terracotta-600"></i> Card
+                        </button>
+                        <button type="button" onclick="selectPaymentTab('transfer')" id="pay-tab-transfer" class="pay-tab-btn py-2.5 px-3 rounded-xl text-xs font-semibold text-stone-600 hover:text-stone-900 flex items-center justify-center gap-1.5 transition">
+                            <i class="fa-solid fa-building-columns text-emerald-700"></i> Transfer
+                        </button>
+                        <button type="button" onclick="selectPaymentTab('ussd')" id="pay-tab-ussd" class="pay-tab-btn py-2.5 px-3 rounded-xl text-xs font-semibold text-stone-600 hover:text-stone-900 flex items-center justify-center gap-1.5 transition">
+                            <i class="fa-solid fa-mobile-screen-button text-gold-600"></i> USSD
+                        </button>
+                    </div>
+
+                    <!-- CHANNEL 1: DEBIT CARD (Verve / Mastercard / Visa) -->
+                    <div id="pay-panel-card" class="p-4 rounded-2xl border border-stone-200 bg-stone-50/70 space-y-3">
+                        <div class="flex items-center justify-between text-xs text-stone-500">
+                            <span>Supports Naira Verve, Mastercard & Visa</span>
+                            <div class="flex items-center gap-1.5 font-bold">
+                                <span class="px-1.5 py-0.5 rounded bg-red-600 text-white text-[10px]">VERVE</span>
+                                <span class="px-1.5 py-0.5 rounded bg-amber-500 text-white text-[10px]">MC</span>
+                                <span class="px-1.5 py-0.5 rounded bg-blue-800 text-white text-[10px]">VISA</span>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-stone-600 mb-1">Card Number</label>
+                            <input type="text" id="card-number" maxlength="19" oninput="formatCardNumber(this)" placeholder="5061 0900 0000 1234" 
+                                   class="w-full px-3.5 py-2.5 bg-white border border-stone-200 rounded-xl text-sm font-mono tracking-wider focus:outline-none focus:border-emerald-700">
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-[11px] font-semibold text-stone-600 mb-1">Expiry Date</label>
+                                <input type="text" id="card-expiry" maxlength="5" oninput="formatCardExpiry(this)" placeholder="09/28" 
+                                       class="w-full px-3.5 py-2.5 bg-white border border-stone-200 rounded-xl text-sm font-mono focus:outline-none focus:border-emerald-700">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-stone-600 mb-1">CVV</label>
+                                <input type="password" id="card-cvv" maxlength="3" placeholder="123" 
+                                       class="w-full px-3.5 py-2.5 bg-white border border-stone-200 rounded-xl text-sm font-mono focus:outline-none focus:border-emerald-700">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- CHANNEL 2: INSTANT BANK TRANSFER -->
+                    <div id="pay-panel-transfer" class="hidden p-5 rounded-2xl border border-emerald-200 bg-emerald-50/50 text-center space-y-3">
+                        <p class="text-xs text-stone-600">Transfer the exact total to the temporary virtual Naira account below:</p>
+                        <div class="bg-white p-4 rounded-2xl border border-emerald-200/80 space-y-1">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-800">Paystack-Titan Trust Bank</span>
+                            <div class="flex items-center justify-center gap-2">
+                                <span id="virtual-account-number" class="text-2xl font-mono font-bold tracking-wider text-stone-900">9840217539</span>
+                                <button type="button" onclick="copyVirtualAccount()" class="px-2.5 py-1 rounded-lg bg-stone-100 hover:bg-stone-200 text-xs font-semibold text-stone-700">
+                                    <i class="fa-regular fa-copy"></i> Copy
+                                </button>
+                            </div>
+                            <span class="text-xs text-stone-500 block">Account Name: <strong>NaijaHeritage Checkout</strong></span>
+                        </div>
+                        <p class="text-[11px] text-stone-500">Expires in <span class="font-bold text-terracotta-600">29:45</span> • Click below once transfer is sent.</p>
+                    </div>
+
+                    <!-- CHANNEL 3: NIGERIAN BANK USSD -->
+                    <div id="pay-panel-ussd" class="hidden p-5 rounded-2xl border border-stone-200 bg-stone-50/70 space-y-3">
+                        <label class="block text-xs font-semibold text-stone-700">Select Your Nigerian Bank</label>
+                        <select id="ussd-bank-select" onchange="updateUssdCode()" class="w-full px-3.5 py-2.5 bg-white border border-stone-200 rounded-xl text-sm font-medium">
+                            <option value="*737*000*9482#">GTBank (*737#)</option>
+                            <option value="*901*000*9482#">Access Bank (*901#)</option>
+                            <option value="*966*000*9482#">Zenith Bank (*966#)</option>
+                            <option value="*894*000*9482#">FirstBank (*894#)</option>
+                            <option value="*919*000*9482#">UBA (*919#)</option>
+                        </select>
+                        <div class="bg-white p-4 rounded-2xl border border-stone-200 text-center space-y-1">
+                            <span class="text-[11px] text-stone-500 block">Dial this code on your registered phone number:</span>
+                            <span id="ussd-code-display" class="text-xl font-mono font-bold text-emerald-900 tracking-wide">*737*000*9482#</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Modal Footer Actions -->
+                <div class="flex items-center justify-between gap-3 pt-2">
+                    <button type="button" onclick="closeCheckoutModal()" class="px-5 py-3.5 rounded-2xl border border-stone-200 text-stone-600 text-xs font-semibold hover:bg-stone-50">
+                        Cancel
+                    </button>
+                    <button type="button" id="confirm-pay-btn" onclick="processNigerianPayment()" class="flex-1 py-3.5 px-6 rounded-2xl bg-emerald-900 hover:bg-emerald-800 text-white font-bold text-sm shadow-lg shadow-emerald-900/20 transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-lock"></i> <span id="pay-btn-label">Pay Now</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- STEP B: PAYMENT SUCCESS & OFFICIAL RECEIPT -->
+            <div id="checkout-step-receipt" class="hidden p-6 sm:p-8 space-y-6">
+                <div class="text-center space-y-2">
+                    <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto text-3xl">
+                        <i class="fa-solid fa-circle-check"></i>
+                    </div>
+                    <h3 class="font-serif text-2xl font-bold text-emerald-950">Payment Successful!</h3>
+                    <p class="text-xs text-stone-500">Thank you for supporting Nigerian craftsmanship. Your order is now being packaged.</p>
+                </div>
+
+                <!-- Printable Receipt Card -->
+                <div id="printable-receipt" class="bg-stone-50 border border-stone-200 rounded-2xl p-5 space-y-4 text-xs">
+                    <div class="flex items-center justify-between border-b border-dashed border-stone-300 pb-3">
+                        <div>
+                            <span class="font-serif font-bold text-base text-emerald-950 block">NaijaHeritage Market</span>
+                            <span class="text-stone-500">Official Transaction Receipt</span>
+                        </div>
+                        <div class="text-right">
+                            <span class="font-mono font-bold text-stone-900 block" id="receipt-ref">REF-NG-000000</span>
+                            <span class="text-stone-500" id="receipt-date">Dec 3, 2026</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 text-stone-600">
+                        <div>
+                            <span class="text-[10px] uppercase text-stone-400 block">Billed To</span>
+                            <strong class="text-stone-900 block" id="receipt-cust-name">Customer Name</strong>
+                            <span id="receipt-cust-phone">08000000000</span>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-[10px] uppercase text-stone-400 block">Delivery Destination</span>
+                            <span class="text-stone-800 block" id="receipt-cust-address">Lagos, Nigeria</span>
+                            <span class="text-emerald-700 font-semibold" id="receipt-pay-method">Paid via Card</span>
+                        </div>
+                    </div>
+
+                    <div class="border-t border-dashed border-stone-300 pt-3 space-y-1.5" id="receipt-items-list">
+                        <!-- Items injected here -->
+                    </div>
+
+                    <div class="border-t border-stone-300 pt-3 flex items-center justify-between text-sm font-bold text-emerald-950">
+                        <span>Total Amount Paid (NGN)</span>
+                        <span id="receipt-total-paid">₦0</span>
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <button onclick="window.print()" class="flex-1 py-3 rounded-xl border border-stone-300 text-stone-800 font-semibold text-xs hover:bg-stone-50 flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-print"></i> Print / Save PDF Receipt
+                    </button>
+                    <button onclick="finishOrderAndReturn()" class="flex-1 py-3 rounded-xl bg-emerald-900 text-white font-semibold text-xs hover:bg-emerald-800 flex items-center justify-center gap-2">
+                        Done & Return to Storefront
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- APPLICATION LOGIC & STATE MANAGEMENT       -->
+    <!-- ========================================== -->
+    <script>
+        // Storage Keys
+        const STORAGE_PRODUCTS_KEY = 'naija_heritage_products_v1';
+        const STORAGE_CART_KEY = 'naija_heritage_cart_v1';
+        const STORAGE_ORDERS_KEY = 'naija_heritage_orders_v1';
+
+        // Curated Authentic Nigerian Default Products
+        const DEFAULT_PRODUCTS = [
+            {
+                id: 'ng-prod-1',
+                name: 'Hand-Dyed Abeokuta Adire Silk Bubu',
+                category: 'Fashion & Fabrics',
+                price: 38500,
+                stock: 14,
+                origin: 'Abeokuta, Ogun State',
+                image: 'https://images.unsplash.com/photo-1590735213920-68192a487bc2?auto=format&fit=crop&w=800&q=80',
+                colors: [
+                    { name: 'Indigo Blue', hex: '#1e3a8a' },
+                    { name: 'Terracotta Rust', hex: '#c85a32' },
+                    { name: 'Emerald Green', hex: '#065f46' }
+                ],
+                variants: ['Free Size (M-XL)', 'Plus Size (2XL-3XL)'],
+                description: 'Authentic resist-dyed Adire Eleko crafted on breathable guinea brocade silk by master women artisans in Itoku Market, Abeokuta. Colorfast and luxuriously draped.',
+                createdAt: 1700000001
+            },
+            {
+                id: 'ng-prod-2',
+                name: 'Royal Iseyin Handwoven Aso-Oke Gele & Ipele',
+                category: 'Fashion & Fabrics',
+                price: 45000,
+                stock: 9,
+                origin: 'Iseyin, Oyo State',
+                image: 'https://images.unsplash.com/photo-1589156280159-27698a70f29e?auto=format&fit=crop&w=800&q=80',
+                colors: [
+                    { name: 'Royal Gold', hex: '#d97706' },
+                    { name: 'Natural Ivory', hex: '#f5f5dc' },
+                    { name: 'Ebony & Gold', hex: '#1c1917' }
+                ],
+                variants: ['Standard Set', 'Bridal Heavy Weave'],
+                description: 'Loom-woven metallic-thread Aso-Oke tailored for Owambe celebrations, traditional weddings, and milestone ceremonies. Crisp fold retention.',
+                createdAt: 1700000002
+            },
+            {
+                id: 'ng-prod-3',
+                name: 'Spiced Northern Beef Kilishi & Yaji Pack',
+                category: 'Agro & Spices',
+                price: 12500,
+                stock: 32,
+                origin: 'Kano, Kano State',
+                image: 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80',
+                colors: [
+                    { name: 'Original Suya Pepper', hex: '#b91c1c' },
+                    { name: 'Extra Hot Ginger', hex: '#7f1d1d' }
+                ],
+                variants: ['250g Vacuum Pack', '500g Family Pack', '1kg Travel Tin'],
+                description: 'Sun-dried prime tenderloin strips marinated in roasted groundnut paste (Labu), ginger, cloves, and authentic Kano Yaji spice. Vacuum-sealed for freshness.',
+                createdAt: 1700000003
+            },
+            {
+                id: 'ng-prod-4',
+                name: 'Unrefined Raw Shea Butter (Ori) & Black Soap',
+                category: 'Beauty & Skincare',
+                price: 8500,
+                stock: 28,
+                origin: 'Bida, Niger State',
+                image: 'https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=800&q=80',
+                colors: [
+                    { name: 'Ivory Whipped', hex: '#fef3c7' },
+                    { name: 'Yellow Palm-Infused', hex: '#f59e0b' }
+                ],
+                variants: ['300g Jar Set', '600g Value Bundle'],
+                description: '100% cold-pressed Grade-A Shea Butter paired with herbal Yoruba Ose Dudu (African Black Soap) enriched with cocoa pod ash, honey, and camwood (Osun).',
+                createdAt: 1700000004
+            },
+            {
+                id: 'ng-prod-5',
+                name: 'Aba Handcrafted Full-Grain Leather Crossbody',
+                category: 'Crafts & Home',
+                price: 29000,
+                stock: 11,
+                origin: 'Aba, Abia State',
+                image: 'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=800&q=80',
+                colors: [
+                    { name: 'Saddle Tan', hex: '#b45309' },
+                    { name: 'Espresso Brown', hex: '#451a03' },
+                    { name: 'Ebony Black', hex: '#1c1917' }
+                ],
+                variants: ['Medium Daily', 'Large Laptop Fit'],
+                description: 'Precision-stitched by master leatherworkers in Ariaria, Aba using vegetable-tanned Nigerian hide, solid brass buckles, and suede interior lining.',
+                createdAt: 1700000005
+            },
+            {
+                id: 'ng-prod-6',
+                name: 'Single-Origin Nsukka Yellow Pepper & Honey Duo',
+                category: 'Agro & Spices',
+                price: 11000,
+                stock: 20,
+                origin: 'Nsukka, Enugu State',
+                image: 'https://images.unsplash.com/photo-1587049352846-4a222e784d38?auto=format&fit=crop&w=800&q=80',
+                colors: [
+                    { name: 'Golden Harvest', hex: '#eab308' }
+                ],
+                variants: ['500ml Honey + 150g Pepper', '1L Honey + 300g Pepper'],
+                description: 'Aromatic sun-dried Ose Nsukka chili powder paired with unfiltered wildflower forest honey harvested sustainably in Enugu State.',
+                createdAt: 1700000006
+            },
+            {
+                id: 'ng-prod-7',
+                name: 'Ikot Ekpene Handwoven Raffia & Cane Basket',
+                category: 'Crafts & Home',
+                price: 16500,
+                stock: 16,
+                origin: 'Ikot Ekpene, Akwa Ibom',
+                image: 'https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&w=800&q=80',
+                colors: [
+                    { name: 'Natural Raffia', hex: '#d6c7b2' },
+                    { name: 'Indigo & Terracotta Trim', hex: '#c85a32' }
+                ],
+                variants: ['12-Inch Accent', '16-Inch Centerpiece'],
+                description: 'Intricately coiled natural raffia palm fibers woven in the Raffia City of Nigeria. Doubles as a statement wall plaque or artisan fruit basket.',
+                createdAt: 1700000007
+            },
+            {
+                id: 'ng-prod-8',
+                name: 'Modern Ankara Print Tailored Blazer',
+                category: 'Fashion & Fabrics',
+                price: 34000,
+                stock: 8,
+                origin: 'Yaba, Lagos State',
+                image: 'https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=800&q=80',
+                colors: [
+                    { name: 'Emerald Geometric', hex: '#065f46' },
+                    { name: 'Terracotta Motif', hex: '#c85a32' }
+                ],
+                variants: ['S', 'M', 'L', 'XL'],
+                description: 'Structured contemporary blazer tailored in Lagos using 100% heavyweight Nigerian wax-print cotton with satin lining and horn buttons.',
+                createdAt: 1700000008
+            }
+        ];
+
+        // Global Application State
+        let products = [];
+        let cart = [];
+        let orders = [];
+        let currentCategory = 'All';
+        let currentSearchQuery = '';
+        let adminUnlocked = false;
+        let adminSelectedColors = [
+            { name: 'Indigo Blue', hex: '#1e3a8a' },
+            { name: 'Terracotta Rust', hex: '#c85a32' }
+        ];
+        let uploadedImageDataUrl = '';
+        let activeModalProduct = null;
+        let activeModalColor = null;
+        let activeModalVariant = '';
+        let activeModalQty = 1;
+        let selectedPaymentChannel = 'card';
+
+        // Format Naira Currency Cleanly
+        function formatNaira(amount) {
+            return '₦' + Number(amount || 0).toLocaleString('en-NG');
+        }
+
+        // Initialize Storefront & Storage
+        function initApp() {
+            try {
+                const storedProducts = localStorage.getItem(STORAGE_PRODUCTS_KEY);
+                if (storedProducts) {
+                    products = JSON.parse(storedProducts);
+                } else {
+                    products = [...DEFAULT_PRODUCTS];
+                    saveProductsToStorage();
+                }
+
+                const storedCart = localStorage.getItem(STORAGE_CART_KEY);
+                if (storedCart) {
+                    cart = JSON.parse(storedCart);
+                }
+
+                const storedOrders = localStorage.getItem(STORAGE_ORDERS_KEY);
+                if (storedOrders) {
+                    orders = JSON.parse(storedOrders);
+                }
+            } catch (err) {
+                console.error('Storage initialization fallback:', err);
+                products = [...DEFAULT_PRODUCTS];
+                cart = [];
+                orders = [];
+            }
+
+            renderStorefront();
+            updateCartBadge();
+            renderAdminSelectedColors();
+
+            // Secret shortcut (Ctrl+Shift+A or Cmd+Shift+A) to trigger Admin Lock Screen
+            document.addEventListener('keydown', function(e) {
+                if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'a') {
+                    e.preventDefault();
+                    promptAdminAccess();
+                }
+            });
+
+            // Check URL parameter ?admin=true -> displays Admin Passcode Lock Screen
+            const params = new URLSearchParams(window.location.search);
+            if (params.get('admin') === 'true') {
+                promptAdminAccess();
+            }
+        }
+
+        function saveProductsToStorage() {
+            try {
+                localStorage.setItem(STORAGE_PRODUCTS_KEY, JSON.stringify(products));
+            } catch (e) {
+                showToast('Storage quota reached. Try using smaller product images.', 'error');
+            }
+        }
+
+        function saveCartToStorage() {
+            try {
+                localStorage.setItem(STORAGE_CART_KEY, JSON.stringify(cart));
+            } catch (e) {
+                console.error('Cart save error', e);
+            }
+            updateCartBadge();
+        }
+
+        function saveOrdersToStorage() {
+            try {
+                localStorage.setItem(STORAGE_ORDERS_KEY, JSON.stringify(orders));
+            } catch (e) {
+                console.error('Orders save error', e);
+            }
+        }
+
+        // Custom Toast Notification System (No alert() used)
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bgClass = type === 'error' ? 'bg-red-900 border-red-700' : type === 'info' ? 'bg-emerald-950 border-emerald-700' : 'bg-stone-900 border-stone-700';
+            const icon = type === 'error' ? 'fa-circle-exclamation text-red-400' : 'fa-circle-check text-gold-400';
+
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3.5 rounded-2xl text-white text-xs font-medium shadow-xl border ${bgClass} transform transition-all duration-300 translate-y-2 opacity-0`;
+            toast.innerHTML = `
+                <i class="fa-solid ${icon} text-base"></i>
+                <span class="flex-1 leading-snug">${message}</span>
+            `;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3400);
+        }
+
+        // View Navigation Switcher
+        function switchView(viewName) {
+            if (viewName === 'admin' && !adminUnlocked) {
+                promptAdminAccess();
+                return;
+            }
+
+            const views = ['storefront', 'admin', 'cart'];
+            views.forEach(v => {
+                const el = document.getElementById(`view-${v}`);
+                if (el) el.classList.add('hidden');
+            });
+
+            const activeView = document.getElementById(`view-${viewName}`);
+            if (activeView) activeView.classList.remove('hidden');
+
+            // Update Nav Button Active Styles
+            const storeBtn = document.getElementById('nav-store-btn');
+
+            storeBtn.className = viewName === 'storefront'
+                ? 'px-3.5 py-2 rounded-xl text-sm font-medium transition-all flex items-center gap-2 bg-emerald-900 text-white shadow-sm'
+                : 'px-3.5 py-2 rounded-xl text-sm font-medium text-stone-700 hover:bg-stone-100 border border-stone-200 transition-all flex items-center gap-2';
+
+            // Show/hide search bar depending on view
+            const searchWrap = document.getElementById('header-search-wrapper');
+            const mobileSearchWrap = document.getElementById('mobile-search-wrapper');
+            if (viewName === 'storefront') {
+                searchWrap.classList.remove('md:hidden');
+                searchWrap.classList.add('md:flex');
+                mobileSearchWrap.classList.remove('hidden');
+                renderStorefront();
+            } else {
+                searchWrap.classList.remove('md:flex');
+                searchWrap.classList.add('md:hidden');
+                mobileSearchWrap.classList.add('hidden');
+            }
+
+            if (viewName === 'admin') {
+                renderAdminInventory();
+                renderAdminOrders();
+            } else if (viewName === 'cart') {
+                renderCartView();
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ==========================================
+        // STOREFRONT FILTERING & RENDERING
+        // ==========================================
+        function filterByCategory(category) {
+            currentCategory = category;
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                if (btn.dataset.cat === category) {
+                    btn.className = 'cat-btn active px-4 py-2 rounded-2xl text-sm font-medium whitespace-nowrap transition-all bg-emerald-900 text-white shadow-sm';
+                } else {
+                    btn.className = 'cat-btn px-4 py-2 rounded-2xl text-sm font-medium whitespace-nowrap transition-all bg-white text-stone-700 border border-stone-200 hover:border-emerald-700';
+                }
+            });
+            renderStorefront();
+        }
+
+        function handleSearch(query) {
+            currentSearchQuery = query.trim().toLowerCase();
+            // Sync desktop and mobile search boxes
+            document.getElementById('global-search').value = query;
+            document.getElementById('mobile-search').value = query;
+            renderStorefront();
+        }
+
+        function resetFilters() {
+            currentCategory = 'All';
+            currentSearchQuery = '';
+            document.getElementById('global-search').value = '';
+            document.getElementById('mobile-search').value = '';
+            filterByCategory('All');
+        }
+
+        function renderStorefront() {
+            const grid = document.getElementById('product-grid');
+            const emptyState = document.getElementById('empty-store-state');
+            const countLabel = document.getElementById('product-count-label');
+            const sortBy = document.getElementById('sort-select').value;
+
+            let filtered = products.filter(p => {
+                const matchesCat = currentCategory === 'All' || p.category === currentCategory;
+                const matchesSearch = !currentSearchQuery ||
+                    p.name.toLowerCase().includes(currentSearchQuery) ||
+                    p.description.toLowerCase().includes(currentSearchQuery) ||
+                    p.origin.toLowerCase().includes(currentSearchQuery) ||
+                    p.category.toLowerCase().includes(currentSearchQuery);
+                return matchesCat && matchesSearch;
+            });
+
+            if (sortBy === 'price-low') {
+                filtered.sort((a, b) => a.price - b.price);
+            } else if (sortBy === 'price-high') {
+                filtered.sort((a, b) => b.price - a.price);
+            } else if (sortBy === 'newest') {
+                filtered.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            }
+
+            countLabel.textContent = `Showing ${filtered.length} ${filtered.length === 1 ? 'item' : 'items'}`;
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            grid.innerHTML = filtered.map(prod => {
+                const colorDots = (prod.colors || []).slice(0, 4).map(c =>
+                    `<span title="${c.name}" class="w-3.5 h-3.5 rounded-full border border-black/15 shadow-xs" style="background-color: ${c.hex};"></span>`
+                ).join('');
+
+                return `
+                <article class="group bg-white rounded-3xl border border-stone-200/80 overflow-hidden shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col">
+                    <!-- Product Image Container -->
+                    <div class="relative aspect-[4/3] bg-stone-100 overflow-hidden cursor-pointer" onclick="openProductModal('${prod.id}')">
+                        <img src="${prod.image}" alt="${prod.name}" 
+                             onerror="this.src='https://placehold.co/600x450/064e3b/e0b341?text=NaijaHeritage+Item'"
+                             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-white/90 backdrop-blur-md text-stone-800 text-[11px] font-semibold shadow-xs">
+                            <i class="fa-solid fa-location-dot text-terracotta-600 mr-1"></i>${prod.origin}
+                        </span>
+                        ${prod.stock <= 5 ? `<span class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-terracotta-600 text-white text-[10px] font-bold">Only ${prod.stock} left</span>` : ''}
+                    </div>
+
+                    <!-- Product Body -->
+                    <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
+                        <div class="space-y-1.5">
+                            <span class="text-[11px] font-semibold uppercase tracking-wider text-terracotta-600">${prod.category}</span>
+                            <h3 onclick="openProductModal('${prod.id}')" class="font-serif text-lg font-bold text-stone-900 leading-snug cursor-pointer hover:text-emerald-800 line-clamp-2">
+                                ${prod.name}
+                            </h3>
+                            <p class="text-xs text-stone-500 line-clamp-2 leading-relaxed">
+                                ${prod.description}
+                            </p>
+                        </div>
+
+                        <div class="space-y-3 pt-2 border-t border-stone-100">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <span class="text-[10px] uppercase text-stone-400 block">Price</span>
+                                    <span class="text-lg font-bold text-emerald-950">${formatNaira(prod.price)}</span>
+                                </div>
+                                <div class="flex items-center gap-1.5" title="Available Colors">
+                                    ${colorDots}
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-5 gap-2">
+                                <button onclick="openProductModal('${prod.id}')" class="col-span-2 py-2.5 px-2 rounded-xl border border-stone-200 text-stone-700 hover:bg-stone-50 text-xs font-semibold transition">
+                                    Options
+                                </button>
+                                <button onclick="quickAddToCart('${prod.id}')" class="col-span-3 py-2.5 px-3 rounded-xl bg-emerald-900 hover:bg-emerald-800 text-white text-xs font-semibold shadow-sm transition flex items-center justify-center gap-1.5">
+                                    <i class="fa-solid fa-plus"></i> Add to Bag
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+                `;
+            }).join('');
+        }
+
+        // ==========================================
+        // PRODUCT DETAIL & CUSTOMIZATION MODAL
+        // ==========================================
+        function openProductModal(productId) {
+            const prod = products.find(p => p.id === productId);
+            if (!prod) return;
+
+            activeModalProduct = prod;
+            activeModalColor = (prod.colors && prod.colors.length > 0) ? prod.colors[0] : { name: 'Standard', hex: '#064e3b' };
+            activeModalVariant = (prod.variants && prod.variants.length > 0) ? prod.variants[0] : 'Standard';
+            activeModalQty = 1;
+
+            document.getElementById('modal-prod-img').src = prod.image;
+            document.getElementById('modal-prod-origin').innerHTML = `<i class="fa-solid fa-location-dot text-gold-400"></i> ${prod.origin}`;
+            document.getElementById('modal-prod-category').textContent = prod.category;
+            document.getElementById('modal-prod-title').textContent = prod.name;
+            document.getElementById('modal-prod-price').textContent = formatNaira(prod.price);
+            document.getElementById('modal-prod-stock').textContent = `${prod.stock} units available`;
+            document.getElementById('modal-prod-desc').textContent = prod.description;
+            document.getElementById('modal-qty-value').textContent = '1';
+
+            renderModalSwatches();
+            renderModalVariants();
+
+            const modal = document.getElementById('product-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeProductModal() {
+            const modal = document.getElementById('product-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function renderModalSwatches() {
+            const container = document.getElementById('modal-color-swatches');
+            document.getElementById('modal-selected-color-name').textContent = activeModalColor.name;
+
+            container.innerHTML = (activeModalProduct.colors || []).map(c => {
+                const isSelected = c.name === activeModalColor.name;
+                return `
+                    <button type="button" onclick="selectModalColor('${c.name}', '${c.hex}')"
+                            class="flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-medium transition ${isSelected ? 'border-emerald-900 bg-emerald-50 text-emerald-950 ring-2 ring-emerald-800/20' : 'border-stone-200 bg-white text-stone-700 hover:border-stone-400'}">
+                        <span class="w-4 h-4 rounded-full border border-black/15" style="background-color: ${c.hex};"></span>
+                        ${c.name}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectModalColor(name, hex) {
+            activeModalColor = { name, hex };
+            renderModalSwatches();
+        }
+
+        function renderModalVariants() {
+            const container = document.getElementById('modal-variant-pills');
+            container.innerHTML = (activeModalProduct.variants || ['Standard']).map(v => {
+                const isSelected = v === activeModalVariant;
+                return `
+                    <button type="button" onclick="selectModalVariant('${v.replace(/'/g, "\\'")}')"
+                            class="px-3.5 py-1.5 rounded-xl border text-xs font-semibold transition ${isSelected ? 'bg-stone-900 text-white border-stone-900' : 'bg-stone-50 text-stone-700 border-stone-200 hover:border-stone-400'}">
+                        ${v}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectModalVariant(variant) {
+            activeModalVariant = variant;
+            renderModalVariants();
+        }
+
+        function adjustModalQty(delta) {
+            if (!activeModalProduct) return;
+            const next = activeModalQty + delta;
+            if (next >= 1 && next <= activeModalProduct.stock) {
+                activeModalQty = next;
+                document.getElementById('modal-qty-value').textContent = activeModalQty;
+            }
+        }
+
+        function confirmAddToCartFromModal() {
+            if (!activeModalProduct) return;
+            addItemToCart(activeModalProduct, activeModalColor, activeModalVariant, activeModalQty);
+            closeProductModal();
+        }
+
+        // ==========================================
+        // GATED ADMIN PORTAL & PASSCODE LOCK LOGIC
+        // ==========================================
+        function promptAdminAccess() {
+            if (adminUnlocked) {
+                switchView('admin');
+                return;
+            }
+            const modal = document.getElementById('admin-lock-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            const pinInput = document.getElementById('admin-pin-input');
+            pinInput.value = '';
+            setTimeout(() => pinInput.focus(), 50);
+        }
+
+        function closeAdminLockModal() {
+            const modal = document.getElementById('admin-lock-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function verifyAdminPin() {
+            const pin = document.getElementById('admin-pin-input').value.trim();
+            if (pin === '1234') {
+                adminUnlocked = true;
+                closeAdminLockModal();
+                switchView('admin');
+                showToast('Admin Portal unlocked.', 'info');
+            } else {
+                showToast('Invalid Admin PIN. Try 1234.', 'error');
+            }
+        }
+
+        function exitAdminView() {
+            adminUnlocked = false;
+            closeAdminLockModal();
+            // Strip ?admin=true from URL cleanly without reloading
+            if (window.location.search.includes('admin=')) {
+                const cleanUrl = window.location.pathname;
+                window.history.replaceState({}, document.title, cleanUrl);
+            }
+            switchView('storefront');
+        }
+
+        // Image File Upload + Client-Side Canvas Compression
+        function handleImageFileSelect(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            if (!file.type.startsWith('image/')) {
+                showToast('Please select a valid image file (JPG, PNG, WEBP).', 'error');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    // Compress image to max 800px width for smooth localStorage persistence
+                    const canvas = document.createElement('canvas');
+                    const maxDim = 800;
+                    let width = img.width;
+                    let height = img.height;
+
+                    if (width > maxDim || height > maxDim) {
+                        if (width > height) {
+                            height = Math.round((height * maxDim) / width);
+                            width = maxDim;
+                        } else {
+                            width = Math.round((width * maxDim) / height);
+                            height = maxDim;
+                        }
+                    }
+
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+
+                    uploadedImageDataUrl = canvas.toDataURL('image/jpeg', 0.82);
+                    document.getElementById('image-preview').src = uploadedImageDataUrl;
+                    document.getElementById('product-image-url').value = '';
+                    showToast('Product photo uploaded & optimized!', 'success');
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function handleImageUrlInput(url) {
+            if (url.trim()) {
+                uploadedImageDataUrl = url.trim();
+                document.getElementById('image-preview').src = uploadedImageDataUrl;
+            }
+        }
+
+        // Admin Color Management
+        function toggleAdminColor(name, hex) {
+            const existsIndex = adminSelectedColors.findIndex(c => c.name.toLowerCase() === name.toLowerCase());
+            if (existsIndex > -1) {
+                adminSelectedColors.splice(existsIndex, 1);
+            } else {
+                adminSelectedColors.push({ name, hex });
+            }
+            renderAdminSelectedColors();
+        }
+
+        function addCustomAdminColor() {
+            const nameInput = document.getElementById('custom-color-name');
+            const hexInput = document.getElementById('custom-color-hex');
+            const name = nameInput.value.trim();
+            const hex = hexInput.value;
+
+            if (!name) {
+                showToast('Enter a name for your custom color first.', 'error');
+                return;
+            }
+
+            adminSelectedColors.push({ name, hex });
+            nameInput.value = '';
+            renderAdminSelectedColors();
+        }
+
+        function removeAdminColor(index) {
+            adminSelectedColors.splice(index, 1);
+            renderAdminSelectedColors();
+        }
+
+        function renderAdminSelectedColors() {
+            const container = document.getElementById('selected-colors-list');
+            if (adminSelectedColors.length === 0) {
+                container.innerHTML = `<span class="text-xs text-stone-400 italic">No colors selected (will default to Standard).</span>`;
+                return;
+            }
+
+            container.innerHTML = adminSelectedColors.map((c, idx) => `
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-stone-100 border border-stone-200 text-xs font-medium text-stone-800">
+                    <span class="w-3 h-3 rounded-full border border-black/15" style="background-color: ${c.hex};"></span>
+                    ${c.name}
+                    <button type="button" onclick="removeAdminColor(${idx})" class="text-stone-400 hover:text-red-600 ml-0.5">&times;</button>
+                </span>
+            `).join('');
+        }
+
+        // Save New or Edited Product
+        function handleSaveProduct(event) {
+            event.preventDefault();
+
+            const editId = document.getElementById('edit-product-id').value;
+            const name = document.getElementById('prod-name').value.trim();
+            const category = document.getElementById('prod-category').value;
+            const price = parseFloat(document.getElementById('prod-price').value);
+            const stock = parseInt(document.getElementById('prod-stock').value, 10);
+            const origin = document.getElementById('prod-origin').value.trim();
+            const variantsRaw = document.getElementById('prod-variants').value;
+            const description = document.getElementById('prod-description').value.trim();
+
+            const variants = variantsRaw.split(',').map(v => v.trim()).filter(Boolean);
+            const colors = adminSelectedColors.length > 0 ? [...adminSelectedColors] : [{ name: 'Standard', hex: '#064e3b' }];
+            const finalImage = uploadedImageDataUrl || document.getElementById('product-image-url').value.trim() || 'https://placehold.co/600x450/064e3b/e0b341?text=NaijaHeritage';
+
+            if (editId) {
+                const idx = products.findIndex(p => p.id === editId);
+                if (idx > -1) {
+                    products[idx] = {
+                        ...products[idx],
+                        name,
+                        category,
+                        price,
+                        stock,
+                        origin,
+                        image: finalImage,
+                        colors,
+                        variants: variants.length ? variants : ['Standard'],
+                        description
+                    };
+                    showToast(`Updated "${name}" successfully!`);
+                }
+            } else {
+                const newProduct = {
+                    id: 'ng-prod-' + Date.now(),
+                    name,
+                    category,
+                    price,
+                    stock,
+                    origin,
+                    image: finalImage,
+                    colors,
+                    variants: variants.length ? variants : ['Standard'],
+                    description,
+                    createdAt: Date.now()
+                };
+                products.unshift(newProduct);
+                showToast(`"${name}" is now live in the marketplace!`);
+            }
+
+            saveProductsToStorage();
+            cancelEditProduct();
+            renderAdminInventory();
+            renderStorefront();
+        }
+
+        function editProduct(productId) {
+            const prod = products.find(p => p.id === productId);
+            if (!prod) return;
+
+            document.getElementById('edit-product-id').value = prod.id;
+            document.getElementById('prod-name').value = prod.name;
+            document.getElementById('prod-category').value = prod.category;
+            document.getElementById('prod-price').value = prod.price;
+            document.getElementById('prod-stock').value = prod.stock;
+            document.getElementById('prod-origin').value = prod.origin;
+            document.getElementById('prod-variants').value = (prod.variants || []).join(', ');
+            document.getElementById('prod-description').value = prod.description;
+
+            uploadedImageDataUrl = prod.image;
+            document.getElementById('image-preview').src = prod.image;
+            document.getElementById('product-image-url').value = prod.image.startsWith('http') ? prod.image : '';
+
+            adminSelectedColors = [...(prod.colors || [])];
+            renderAdminSelectedColors();
+
+            document.getElementById('form-title').innerHTML = `<span class="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-sm"><i class="fa-solid fa-pen"></i></span> Editing: ${prod.name}`;
+            document.getElementById('save-product-btn').innerHTML = `<i class="fa-solid fa-floppy-disk"></i> Save Product Changes`;
+            document.getElementById('cancel-edit-btn').classList.remove('hidden');
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function cancelEditProduct() {
+            document.getElementById('product-form').reset();
+            document.getElementById('edit-product-id').value = '';
+            uploadedImageDataUrl = '';
+            document.getElementById('image-preview').src = 'https://placehold.co/400x400/f5f5f4/78716c?text=Preview+Image';
+            adminSelectedColors = [
+                { name: 'Indigo Blue', hex: '#1e3a8a' },
+                { name: 'Terracotta Rust', hex: '#c85a32' }
+            ];
+            renderAdminSelectedColors();
+
+            document.getElementById('form-title').innerHTML = `<span class="w-8 h-8 rounded-xl bg-terracotta-100 text-terracotta-600 flex items-center justify-center text-sm"><i class="fa-solid fa-cloud-arrow-up"></i></span> List a New Nigerian Product`;
+            document.getElementById('save-product-btn').innerHTML = `<i class="fa-solid fa-check-circle"></i> Publish Product to Storefront`;
+            document.getElementById('cancel-edit-btn').classList.add('hidden');
+        }
+
+        function deleteProduct(productId) {
+            const prod = products.find(p => p.id === productId);
+            if (!prod) return;
+
+            products = products.filter(p => p.id !== productId);
+            saveProductsToStorage();
+            renderAdminInventory();
+            renderStorefront();
+            showToast(`Removed "${prod.name}" from store.`, 'info');
+        }
+
+        function resetDemoCatalog() {
+            products = [...DEFAULT_PRODUCTS];
+            saveProductsToStorage();
+            renderAdminInventory();
+            renderStorefront();
+            showToast('Default Nigerian product catalog restored!', 'info');
+        }
+
+        function renderAdminInventory() {
+            const list = document.getElementById('admin-product-list');
+            document.getElementById('admin-inventory-count').textContent = `${products.length} Items`;
+
+            list.innerHTML = products.map(p => `
+                <div class="flex items-center gap-3 p-3 rounded-2xl border border-stone-200/80 bg-stone-50/60 hover:bg-white transition">
+                    <img src="${p.image}" alt="${p.name}" onerror="this.src='https://placehold.co/100x100?text=Item'" class="w-14 h-14 rounded-xl object-cover bg-stone-200 flex-shrink-0">
+                    <div class="flex-1 min-w-0">
+                        <h4 class="text-xs font-bold text-stone-900 truncate">${p.name}</h4>
+                        <span class="text-[11px] text-stone-500 block">${p.category} • ${p.origin}</span>
+                        <div class="flex items-center gap-2 mt-0.5">
+                            <span class="text-xs font-bold text-emerald-900">${formatNaira(p.price)}</span>
+                            <span class="text-[10px] px-2 py-0.5 rounded-full bg-stone-200/70 text-stone-700 font-medium">Stock: ${p.stock}</span>
+                        </div>
+                    </div>
+                    <div class="flex flex-col gap-1.5">
+                        <button onclick="editProduct('${p.id}')" title="Edit Product" class="w-8 h-8 rounded-lg bg-white border border-stone-200 text-stone-700 hover:text-emerald-800 hover:border-emerald-700 flex items-center justify-center text-xs transition">
+                            <i class="fa-solid fa-pen"></i>
+                        </button>
+                        <button onclick="deleteProduct('${p.id}')" title="Delete Product" class="w-8 h-8 rounded-lg bg-white border border-stone-200 text-stone-500 hover:text-red-600 hover:border-red-300 flex items-center justify-center text-xs transition">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderAdminOrders() {
+            const ordersList = document.getElementById('admin-orders-list');
+            const ordersCount = document.getElementById('admin-orders-count');
+            if (!ordersList || !ordersCount) return;
+
+            ordersCount.textContent = `${orders.length} ${orders.length === 1 ? 'Order' : 'Orders'}`;
+
+            if (orders.length === 0) {
+                ordersList.innerHTML = `<p class="text-xs text-stone-400 text-center py-6">No customer orders placed yet.</p>`;
+                return;
+            }
+
+            ordersList.innerHTML = orders.map(ord => `
+                <div class="p-3.5 rounded-2xl border border-stone-200/80 bg-stone-50/60 space-y-1.5 text-xs">
+                    <div class="flex items-center justify-between">
+                        <span class="font-mono font-bold text-emerald-950">${ord.ref}</span>
+                        <span class="font-bold text-terracotta-700">${formatNaira(ord.total)}</span>
+                    </div>
+                    <div class="text-stone-700 font-medium">${ord.customerName} • <span class="text-stone-500">${ord.customerPhone}</span></div>
+                    <div class="text-[11px] text-stone-500">${ord.address}</div>
+                    <div class="text-[11px] text-stone-600 pt-1 border-t border-stone-200/70">
+                        ${ord.items.map(i => `${i.quantity}x ${i.name} (${i.colorName})`).join(', ')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // ==========================================
+        // SHOPPING CART LOGIC & NIGERIAN SHIPPING
+        // ==========================================
+        function quickAddToCart(productId) {
+            const prod = products.find(p => p.id === productId);
+            if (!prod) return;
+
+            const defaultColor = (prod.colors && prod.colors.length > 0) ? prod.colors[0] : { name: 'Standard', hex: '#064e3b' };
+            const defaultVariant = (prod.variants && prod.variants.length > 0) ? prod.variants[0] : 'Standard';
+            addItemToCart(prod, defaultColor, defaultVariant, 1);
+        }
+
+        function addItemToCart(product, colorObj, variant, qty) {
+            if (product.stock <= 0) {
+                showToast('Sorry, this item is currently out of stock.', 'error');
+                return;
+            }
+
+            const cartKey = `${product.id}__${colorObj.name}__${variant}`;
+            const existingItem = cart.find(item => item.cartKey === cartKey);
+
+            if (existingItem) {
+                existingItem.quantity = Math.min(product.stock, existingItem.quantity + qty);
+            } else {
+                cart.push({
+                    cartKey,
+                    productId: product.id,
+                    name: product.name,
+                    price: product.price,
+                    image: product.image,
+                    origin: product.origin,
+                    colorName: colorObj.name,
+                    colorHex: colorObj.hex,
+                    variant,
+                    quantity: qty
+                });
+            }
+
+            saveCartToStorage();
+            showToast(`Added "${product.name}" (${colorObj.name}) to your bag!`);
+        }
+
+        function updateCartBadge() {
+            const totalQty = cart.reduce((sum, item) => sum + item.quantity, 0);
+            document.getElementById('cart-badge').textContent = totalQty;
+        }
+
+        function updateCartItemQty(cartKey, delta) {
+            const item = cart.find(i => i.cartKey === cartKey);
+            if (!item) return;
+
+            const nextQty = item.quantity + delta;
+            if (nextQty <= 0) {
+                removeCartItem(cartKey);
+            } else {
+                item.quantity = nextQty;
+                saveCartToStorage();
+                renderCartView();
+            }
+        }
+
+        function removeCartItem(cartKey) {
+            cart = cart.filter(i => i.cartKey !== cartKey);
+            saveCartToStorage();
+            renderCartView();
+            showToast('Item removed from bag.', 'info');
+        }
+
+        function renderCartView() {
+            const emptyView = document.getElementById('empty-cart-view');
+            const populatedView = document.getElementById('populated-cart-view');
+            const container = document.getElementById('cart-items-container');
+
+            if (cart.length === 0) {
+                emptyView.classList.remove('hidden');
+                populatedView.classList.add('hidden');
+                return;
+            }
+
+            emptyView.classList.add('hidden');
+            populatedView.classList.remove('hidden');
+
+            container.innerHTML = cart.map(item => `
+                <div class="bg-white p-4 sm:p-5 rounded-3xl border border-stone-200/80 shadow-xs flex flex-col sm:flex-row items-start sm:items-center gap-4">
+                    <img src="${item.image}" alt="${item.name}" onerror="this.src='https://placehold.co/150x150?text=Item'" class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover bg-stone-100 flex-shrink-0">
+                    
+                    <div class="flex-1 min-w-0 space-y-1">
+                        <span class="text-[11px] font-semibold text-terracotta-600">${item.origin}</span>
+                        <h4 class="font-serif text-base sm:text-lg font-bold text-stone-900 leading-snug">${item.name}</h4>
+                        <div class="flex flex-wrap items-center gap-2 pt-0.5">
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-stone-100 text-xs font-medium text-stone-700">
+                                <span class="w-3 h-3 rounded-full border border-black/15" style="background-color: ${item.colorHex};"></span>
+                                ${item.colorName}
+                            </span>
+                            <span class="px-2.5 py-0.5 rounded-full bg-stone-100 text-xs font-medium text-stone-700">
+                                ${item.variant}
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="flex sm:flex-col items-center sm:items-end justify-between w-full sm:w-auto gap-3 pt-2 sm:pt-0 border-t sm:border-t-0 border-stone-100">
+                        <span class="text-base font-bold text-emerald-950">${formatNaira(item.price * item.quantity)}</span>
+                        
+                        <div class="flex items-center gap-2">
+                            <div class="flex items-center border border-stone-200 rounded-xl bg-stone-50">
+                                <button onclick="updateCartItemQty('${item.cartKey}', -1)" class="w-8 h-8 text-stone-600 hover:text-stone-900 font-bold text-sm">−</button>
+                                <span class="w-7 text-center text-xs font-bold text-stone-900">${item.quantity}</span>
+                                <button onclick="updateCartItemQty('${item.cartKey}', 1)" class="w-8 h-8 text-stone-600 hover:text-stone-900 font-bold text-sm">+</button>
+                            </div>
+                            <button onclick="removeCartItem('${item.cartKey}')" title="Remove" class="w-8 h-8 rounded-xl bg-red-50 text-red-600 hover:bg-red-100 flex items-center justify-center text-xs transition">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            updateCartTotals();
+        }
+
+        function getCartFinancials() {
+            const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            const shipping = parseInt(document.getElementById('delivery-zone-select').value, 10) || 2500;
+            const total = subtotal + shipping;
+            return { subtotal, totalItems, shipping, total };
+        }
+
+        function updateCartTotals() {
+            const { subtotal, totalItems, shipping, total } = getCartFinancials();
+            document.getElementById('summary-item-count').textContent = totalItems;
+            document.getElementById('summary-subtotal').textContent = formatNaira(subtotal);
+            document.getElementById('summary-shipping').textContent = formatNaira(shipping);
+            document.getElementById('summary-total').textContent = formatNaira(total);
+        }
+
+        // ==========================================
+        // NIGERIAN PAYMENT PORTAL & RECEIPT
+        // ==========================================
+        function openCheckoutModal() {
+            if (cart.length === 0) return;
+
+            const { total } = getCartFinancials();
+            document.getElementById('gateway-amount-display').textContent = formatNaira(total);
+            document.getElementById('pay-btn-label').textContent = `Pay ${formatNaira(total)}`;
+
+            // Reset modal steps
+            document.getElementById('checkout-step-form').classList.remove('hidden');
+            document.getElementById('checkout-step-receipt').classList.add('hidden');
+            selectPaymentTab('card');
+
+            const modal = document.getElementById('checkout-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeCheckoutModal() {
+            const modal = document.getElementById('checkout-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function selectPaymentTab(channel) {
+            selectedPaymentChannel = channel;
+            const channels = ['card', 'transfer', 'ussd'];
+
+            channels.forEach(c => {
+                const tabBtn = document.getElementById(`pay-tab-${c}`);
+                const panel = document.getElementById(`pay-panel-${c}`);
+
+                if (c === channel) {
+                    tabBtn.className = 'pay-tab-btn py-2.5 px-3 rounded-xl text-xs font-bold bg-white text-emerald-950 shadow-sm flex items-center justify-center gap-1.5 transition';
+                    panel.classList.remove('hidden');
+                } else {
+                    tabBtn.className = 'pay-tab-btn py-2.5 px-3 rounded-xl text-xs font-semibold text-stone-600 hover:text-stone-900 flex items-center justify-center gap-1.5 transition';
+                    panel.classList.add('hidden');
+                }
+            });
+
+            const { total } = getCartFinancials();
+            const labelMap = {
+                card: `Pay ${formatNaira(total)} with Card`,
+                transfer: `I Have Sent ${formatNaira(total)}`,
+                ussd: `Confirm USSD Payment (${formatNaira(total)})`
+            };
+            document.getElementById('pay-btn-label').textContent = labelMap[channel];
+        }
+
+        function formatCardNumber(input) {
+            let val = input.value.replace(/\D/g, '').substring(0, 19);
+            input.value = val.replace(/(.{4})/g, '$1 ').trim();
+        }
+
+        function formatCardExpiry(input) {
+            let val = input.value.replace(/\D/g, '').substring(0, 4);
+            if (val.length >= 3) {
+                input.value = val.substring(0, 2) + '/' + val.substring(2);
+            } else {
+                input.value = val;
+            }
+        }
+
+        function updateUssdCode() {
+            const code = document.getElementById('ussd-bank-select').value;
+            document.getElementById('ussd-code-display').textContent = code;
+        }
+
+        function copyVirtualAccount() {
+            const accNum = document.getElementById('virtual-account-number').textContent;
+            const tempInput = document.createElement('input');
+            tempInput.value = accNum;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            showToast('Virtual account number 9840217539 copied!', 'info');
+        }
+
+        function processNigerianPayment() {
+            const custName = document.getElementById('cust-name').value.trim();
+            const custEmail = document.getElementById('cust-email').value.trim();
+            const custPhone = document.getElementById('cust-phone').value.trim();
+            const custAddress = document.getElementById('cust-address').value.trim();
+
+            if (!custName || !custEmail || !custPhone || !custAddress) {
+                showToast('Please fill in your full name, email, phone number, and Nigerian delivery address.', 'error');
+                return;
+            }
+
+            if (selectedPaymentChannel === 'card') {
+                const cardNum = document.getElementById('card-number').value.replace(/\s/g, '');
+                const cardExp = document.getElementById('card-expiry').value.trim();
+                const cardCvv = document.getElementById('card-cvv').value.trim();
+
+                if (cardNum.length < 15 || cardExp.length < 4 || cardCvv.length < 3) {
+                    showToast('Please enter valid test card details (e.g., 5061 0900 0000 1234, 09/28, 123).', 'error');
+                    return;
+                }
+            }
+
+            // Simulate Nigerian Gateway Authorization Spinner
+            const btn = document.getElementById('confirm-pay-btn');
+            const originalHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> Authorizing with Nigerian Bank Switch...`;
+
+            setTimeout(() => {
+                btn.disabled = false;
+                btn.innerHTML = originalHtml;
+
+                const { subtotal, shipping, total } = getCartFinancials();
+                const deliverySelect = document.getElementById('delivery-zone-select');
+                const deliveryZoneText = deliverySelect.options[deliverySelect.selectedIndex].text.split('(')[0].trim();
+
+                // Deduct purchased stock from catalog
+                cart.forEach(cartItem => {
+                    const p = products.find(prod => prod.id === cartItem.productId);
+                    if (p) {
+                        p.stock = Math.max(0, p.stock - cartItem.quantity);
+                    }
+                });
+                saveProductsToStorage();
+
+                // Populate Receipt
+                const refCode = 'NHM-' + Math.floor(100000 + Math.random() * 900000);
+                const today = new Date().toLocaleDateString('en-NG', { year: 'numeric', month: 'short', day: 'numeric' });
+                const methodLabels = {
+                    card: 'Paid via Naira Debit Card',
+                    transfer: 'Paid via Instant Bank Transfer',
+                    ussd: 'Paid via Nigerian Bank USSD'
+                };
+
+                // Record Order for Admin Inspection
+                orders.unshift({
+                    ref: refCode,
+                    date: today,
+                    customerName: custName,
+                    customerEmail: custEmail,
+                    customerPhone: custPhone,
+                    address: `${custAddress} (${deliveryZoneText})`,
+                    paymentMethod: methodLabels[selectedPaymentChannel],
+                    items: [...cart],
+                    total: total
+                });
+                saveOrdersToStorage();
+
+                document.getElementById('receipt-ref').textContent = refCode;
+                document.getElementById('receipt-date').textContent = today;
+                document.getElementById('receipt-cust-name').textContent = custName;
+                document.getElementById('receipt-cust-phone').textContent = custPhone;
+                document.getElementById('receipt-cust-address').textContent = `${custAddress} (${deliveryZoneText})`;
+                document.getElementById('receipt-pay-method').textContent = methodLabels[selectedPaymentChannel];
+                document.getElementById('receipt-total-paid').textContent = formatNaira(total);
+
+                const itemsHtml = cart.map(i => `
+                    <div class="flex justify-between text-stone-700">
+                        <span>${i.quantity}x ${i.name} (${i.colorName}, ${i.variant})</span>
+                        <span class="font-semibold">${formatNaira(i.price * i.quantity)}</span>
+                    </div>
+                `).join('') + `
+                    <div class="flex justify-between text-stone-500 pt-1">
+                        <span>Courier Delivery (${deliveryZoneText})</span>
+                        <span>${formatNaira(shipping)}</span>
+                    </div>
+                `;
+                document.getElementById('receipt-items-list').innerHTML = itemsHtml;
+
+                // Clear Cart
+                cart = [];
+                saveCartToStorage();
+
+                // Switch Modal to Receipt View
+                document.getElementById('checkout-step-form').classList.add('hidden');
+                document.getElementById('checkout-step-receipt').classList.remove('hidden');
+                showToast('Payment confirmed! Order receipt generated.', 'success');
+            }, 1400);
+        }
+
+        function finishOrderAndReturn() {
+            closeCheckoutModal();
+            switchView('storefront');
+        }
+
+        // Boot application on DOM load
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
